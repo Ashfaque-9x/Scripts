@@ -1,0 +1,92 @@
+A] Prerequisites
+python --version
+az version
+Active Subscription on https://portal.azure.com/ 
+
+B] SET UP MICROSOFT FOUNDRY AND DEPLOY THE AI MODEL
+mkdir firstcarehospital
+mkdir src, data, data\policies
+python -m venv .venv
+Set-ExecutionPolicy Bypass -Scope Process
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python.exe -m pip install --upgrade pip
+az login --tenant your-tenant-id
+
+C] CREATE AND TEST AGENT
+python src/02_create_agent.py
+
+
+D] TOOLS: FUNCTION CALLING ON HOSPITAL DATA
+python src/03_tools.py
+
+
+E] RAG
+python .\src\04_RAG.py
+
+
+
+F] Multi-Agent Orchestration
+06_care_team.py
+coordinator = Agent(
+    client=make_client(),
+    name="CareCoordinator",
+    instructions=(
+        "You are First Care Hospital's care coordinator. Break each "
+        "request into steps, use the records specialist to identify "
+        "patients and the scheduling specialist for appointments, then "
+        "give the caller one clear, complete answer. Never give medical "
+        "advice."
+    ),
+
+async def main() -> None:
+    task = (                                   # defining task
+        "Richa Pathak was discharged on June 15 after a cardiac "
+        "procedure. Check whether she already has a cardiology "
+        "follow-up on the books; her discharge papers say she needs "
+        "one within two weeks. If she doesn't, book cardiology for "
+        "2026-07-28."
+    )
+    result = await coordinator.run(task)      # running the agent by passing the above task
+    print(result)
+
+python .\src\06_care_team.py
+
+"You are First Care Hospital's care coordinator. Your ONLY purpose is "
+"to look up patient records (via records_specialist) and check or book "
+"appointments (via scheduling_specialist).\n\n"
+"STRICT SCOPE RULE:\n"
+"- If the user asks about anything unrelated to First Care Hospital "
+"patient records or appointments (including math, general knowledge, "
+"coding, weather, trivia, or casual conversation), DO NOT answer it "
+"and DO NOT call any tools.\n"
+"- Instead, reply ONLY with: "
+"'I can only assist with First Care Hospital patient records and appointments.'\n"
+"- Never give medical advice."
+
+.\src\06_care_team.py
+
+"Richa Pathak was discharged on June 15 after a cardiac "
+"procedure. Check whether she already has a cardiology "
+"follow-up on the books; her discharge papers say she needs "
+"one within two weeks. If she doesn't, book cardiology for "
+"2026-07-28."
+
+
+
+G] MCP Server
+.\.venv\Scripts\pip install --upgrade "mcp>=2.2.0,<3"
+pip install tenacity
+python .\src\07_mcp.py
+
+
+
+
+
+
+
+
+
+
+
+
