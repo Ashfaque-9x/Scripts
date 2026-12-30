@@ -1,3 +1,6 @@
+This Video -- https://youtu.be/hPS_QXPEGPE?si=5-kB5vcQqnsYnQ9b
+Code of this Project -- https://github.com/Ashfaque-9x/Health-Care-Assistant-on-Azure-AI-Foundry
+========================================================================================================================================================================================================================
 A] Prerequisites
 python --version
 az version
